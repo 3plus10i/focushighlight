@@ -1,0 +1,53 @@
+startup PID=24520 WS=7499776 Private=1527808 CPUms=15.625 GDI=7 USER=5 Handles=143
+\\.\DISPLAY1 {X=0,Y=0,Width=1920,Height=1080}
+\\.\DISPLAY2 {X=1920,Y=0,Width=1920,Height=1080}
+pulse.png 456x303 edge=ff18a6ff top=ff19a7ff
+Hit test passes through=True
+fade.png 456x303 edge=ff9cd6fc top=ffa3dcff
+clear.png 456x303 edge=fff4f6fa top=ffffffff
+after PID=24520 WS=7925760 Private=1691648 CPUms=15.625 GDI=15 USER=9 Handles=146
+Host OpenGL loaded=False
+Repeated focus COLORREF=FAF6F4
+second.png 596x373 edge=ff18a6ff top=ff19a7ff
+DPI A=96 B=96
+Maximized 0 0 1920 1040 left/right/top/bottom (COLORREF):
+FFA618
+FFA618
+FFA71A
+FEA619
+Inner pixel COLORREF=FAF6F4
+maximized PID=24520 WS=8335360 Private=1896448 CPUms=15.625 GDI=15 USER=9 Handles=146
+reload.png 596x373 edge=fffe6519 top=ffff6619
+broken.png 456x303 edge=fffe6519 top=ffff6619
+Latency ms (32): 31.67, 26.16, 47.37, 40.96, 49.3, 27.85, 65.45, 42.14, 49.29, 44.43, 51.94, 42.01, 51.17, 41.97, 48.89, 40.91, 29.55, 39.78, 30.45, 39.91, 48.08, 36.86, 27.27, 49.27, 40.73, 52.06, 41.03, 47.94, 41.49, 50.17, 39.14, 50.77
+n=32 median=41.99 p95=52.06 max=65.45
+warm PID=24520 WS=8130560 Private=1691648 CPUms=218.75 GDI=15 USER=9 Handles=146
+running 100 PID=24520 WS=8130560 Private=1691648 CPUms=546.875 GDI=15 USER=9 Handles=146
+running 200 PID=24520 WS=8130560 Private=1691648 CPUms=765.625 GDI=15 USER=9 Handles=146
+running 300 PID=24520 WS=8130560 Private=1691648 CPUms=937.5 GDI=15 USER=9 Handles=146
+running 400 PID=24520 WS=8134656 Private=1691648 CPUms=1343.75 GDI=15 USER=9 Handles=146
+running 500 PID=24520 WS=8134656 Private=1691648 CPUms=1609.375 GDI=15 USER=9 Handles=146
+Switches=500/500
+stopped PID=24520 WS=8134656 Private=1691648 CPUms=1609.375 GDI=15 USER=9 Handles=146
+idle +10s PID=24520 WS=8085504 Private=1601536 CPUms=1609.375 GDI=15 USER=9 Handles=146
+panel PID=16596 WS=123715584 Private=91353088 CPUms=171.875 GDI=29 USER=26 Handles=313
+settings.png 482x616 edge=ffffffff top=ffffffff
+Tray double click restored=True
+settings-preview.png 482x616 edge=ff0391e9 top=ff19a7ff
+settings-saved.png 482x616 edge=ff1a1d23 top=ffffffff
+color = "#009DFF"
+width = 15
+glow = true
+radius = 10
+opacity = 90
+fade_in = 30
+hold = 70
+fade_out = 500
+curve = "EaseOut"
+theme = "Dark"
+Panel exited=True
+panel closed PID=24520 WS=9162752 Private=2084864 CPUms=1640.625 GDI=15 USER=9 Handles=148
+After close host OpenGL loaded=False
+reopened.png 482x616 edge=ff1a1d23 top=ffffffff
+Child closed with parent=True
+Host exit code=0
