@@ -28,6 +28,7 @@ static TASKBAR: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
 
 const HOST_NAME: &str = "FocusHighlight.Host";
 const FOCUS: u32 = WM_APP + 1;
+const SELECTOR: u32 = WM_APP + 8;
 const SWITCH_END: u32 = WM_APP + 7;
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
@@ -220,6 +221,7 @@ pub fn run() -> io::Result<()> {
         let mut target = GetForegroundWindow();
 
         let mut last = target;
+        let mut selector = None;
         loop {
             if enabled && config.trigger == crate::config::Trigger::AltTab {
                 if keys.is_none() {
@@ -276,6 +278,12 @@ pub fn run() -> io::Result<()> {
                         }
                         DispatchMessageW(&msg);
                     }
+                    SELECTOR => {
+                        anim.cancel();
+                        if enabled {
+                            selector = Some(msg.lParam as u32);
+                        }
+                    }
                     FOCUS | SWITCH_END => {
                         let h = msg.wParam as HWND;
                         let ended = msg.message == SWITCH_END;
@@ -283,7 +291,19 @@ pub fn run() -> io::Result<()> {
                             continue;
                         }
                         if !ended {
-                            if h == last || h != GetForegroundWindow() {
+                            // Win10 的切换器会先把焦点交给临时窗口，不能在此消耗切换标记。
+                            if focus::class_name(h) == "ForegroundStaging"
+                                || h != GetForegroundWindow()
+                            {
+                                continue;
+                            }
+                            let selected = selector
+                                .take()
+                                .is_some_and(|t| (msg.lParam as u32).wrapping_sub(t) < 60000);
+                            if h == last {
+                                if selected {
+                                    switches = Default::default();
+                                }
                                 continue;
                             }
                             anim.cancel();
@@ -297,6 +317,11 @@ pub fn run() -> io::Result<()> {
                             }
                             last = h;
                             target = h;
+                            if enabled && selected {
+                                switches = Default::default();
+                                anim.start(h, &config);
+                                continue;
+                            }
                         }
                         if enabled
                             && switches.accept(config.trigger, msg.wParam, msg.lParam as u32, ended)
@@ -317,6 +342,7 @@ pub fn run() -> io::Result<()> {
                         match tray.menu(enabled) {
                             1 => {
                                 enabled = !enabled;
+                                selector = None;
                                 switches = Default::default();
                                 tray.update(enabled, false);
                             }

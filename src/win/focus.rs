@@ -17,6 +17,11 @@ unsafe extern "system" fn changed(
     unsafe {
         let msg = if event == EVENT_SYSTEM_SWITCHEND {
             SWITCH_END
+        } else if matches!(
+            class_name(h).as_str(),
+            "MultitaskingViewFrame" | "TaskSwitcherWnd"
+        ) {
+            SELECTOR
         } else {
             FOCUS
         };
@@ -64,6 +69,11 @@ fn attribute<T: Default>(h: HWND, key: i32) -> Option<T> {
     };
     (hr >= 0).then_some(value)
 }
+pub fn class_name(h: HWND) -> String {
+    let mut name = [0u16; 128];
+    let len = unsafe { GetClassNameW(h, name.as_mut_ptr(), 128) } as usize;
+    String::from_utf16_lossy(&name[..len])
+}
 pub fn bounds(h: HWND, c: &Config) -> Option<(POINT, Shape)> {
     unsafe {
         if h.is_null()
@@ -74,15 +84,14 @@ pub fn bounds(h: HWND, c: &Config) -> Option<(POINT, Shape)> {
         {
             return None;
         }
-        let mut name = [0u16; 128];
-        let len = GetClassNameW(h, name.as_mut_ptr(), name.len() as i32) as usize;
-        let class = String::from_utf16_lossy(&name[..len]);
+        let class = class_name(h);
         if matches!(
             class.as_str(),
             "" | "Shell_TrayWnd"
                 | "Shell_SecondaryTrayWnd"
                 | "Progman"
                 | "WorkerW"
+                | "ForegroundStaging"
                 | "MultitaskingViewFrame"
                 | "TaskSwitcherWnd"
                 | "XamlExplorerHostIslandWindow"

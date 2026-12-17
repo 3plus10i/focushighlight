@@ -5,6 +5,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 public class Desktop {
+    [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,UIntPtr extra);
     [DllImport("user32.dll")] public static extern void keybd_event(byte key,byte scan,uint flags,UIntPtr extra);
     [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr h,out int pid);
     [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h,int m,IntPtr w,IntPtr l);
@@ -98,6 +99,17 @@ try{
         Wait-UI 300
     }
     $a,$b=$forms
+    $cursor=[Windows.Forms.Cursor]::Position
+    try{
+        foreach($f in @($b,$a)){
+            $pt=$f.PointToScreen([Drawing.Point]::new(60,60))
+            [Windows.Forms.Cursor]::Position=$pt
+            Wait-UI 45
+            if([Desktop]::WindowFromPoint(([long]$pt.Y*4294967296+$pt.X)) -ne $f.Handle){throw 'Test window covered'}
+            [Desktop]::mouse_event(6,0,0,0,0)
+            Wait-UI 100
+        }
+    }finally{[Windows.Forms.Cursor]::Position=$cursor}
     [void][Desktop]::SetForegroundWindow($a.Handle)
     Wait-UI 105
     Save-Sample $a.Handle 'ordinary.png'

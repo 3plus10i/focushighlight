@@ -2,7 +2,13 @@
 
 2026-12-17，Windows 10 x64 19045。所有内存数值均为进程工作集快照，1 MiB 等于 1,048,576 字节。
 
-## 发布文件
+## 本地修复版
+
+Windows 10 双屏实测中，系统切换器经过 ForegroundStaging 和 MultitaskingViewFrame 后激活目标窗口，没有收到 SWITCHEND。修复后点击已有窗口保持底色 #F4F6FA，快速 Alt+Tab 和长按 350 ms 后目标边缘分别读到 #18A6FF 和 #19A6FE。切换到总是触发后普通窗口切换也显示高亮。
+
+本地修复版 SHA-256 为 `2D81C3645E29FF816DDECEA580302AE667EF41EFE598BAFEEC932E6FCBF72CBC`。
+
+## 原始 v1.0.0 发布文件
 
 `FocusHighlight.exe` 大小为 2,124,288 字节，SHA-256 为 `CB2983E4E143181F3125B4DECE9B4391817A4C8AFD630063D4D0AA838FBA9890`。
 
