@@ -14,6 +14,7 @@ use windows_sys::Win32::{
 mod focus;
 mod ipc;
 mod overlay;
+mod restore;
 mod shortcut;
 pub mod startup;
 mod tray;
@@ -28,6 +29,7 @@ static TASKBAR: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
 
 const HOST_NAME: &str = "FocusHighlight.Host";
 const FOCUS: u32 = WM_APP + 1;
+const RESTORING: u32 = WM_APP + 9;
 const SELECTOR: u32 = WM_APP + 8;
 const SWITCH_END: u32 = WM_APP + 7;
 fn wide(s: &str) -> Vec<u16> {
@@ -210,6 +212,8 @@ pub fn run() -> io::Result<()> {
         let mut anim = Animation::new()?;
         let _hook = focus::Hook::new(host.0, EVENT_SYSTEM_FOREGROUND)?;
         let _switch = focus::Hook::new(host.0, EVENT_SYSTEM_SWITCHEND)?;
+        let _restore_hook = focus::Hook::new(host.0, EVENT_SYSTEM_MINIMIZEEND)?;
+        let mut restore = restore::Restore::default();
         let mut switches = crate::trigger::Switch::default();
         let mut tray = tray::Tray::new(host.0)?;
         let mut panel = ipc::Panel::default();
@@ -235,7 +239,7 @@ pub fn run() -> io::Result<()> {
             let event = MsgWaitForMultipleObjectsEx(
                 if child.is_null() { 2 } else { 3 },
                 handles.as_ptr(),
-                INFINITE,
+                restore.poll(&mut anim, &config),
                 QS_ALLINPUT,
                 MWMO_INPUTAVAILABLE,
             );
@@ -262,6 +266,7 @@ pub fn run() -> io::Result<()> {
                     WM_TIMER if msg.hwnd == host.0 && msg.wParam == RELOAD => {
                         KillTimer(host.0, RELOAD);
                         if let Ok(updated) = Config::load() {
+                            restore.cancel();
                             config = updated;
                             switches = Default::default();
                         }
@@ -274,11 +279,13 @@ pub fn run() -> io::Result<()> {
                             && window as HWND == target
                             && target == GetForegroundWindow()
                         {
-                            anim.start(target, &config);
+                            restore.request(target, &mut anim, &config);
                         }
                         DispatchMessageW(&msg);
                     }
+                    RESTORING => restore.notice(msg.wParam as HWND, msg.lParam as u32, &mut anim),
                     SELECTOR => {
+                        restore.cancel();
                         anim.cancel();
                         if enabled {
                             selector = Some(msg.lParam as u32);
@@ -306,20 +313,21 @@ pub fn run() -> io::Result<()> {
                                 }
                                 continue;
                             }
+                            restore.cancel();
                             anim.cancel();
                             if panel.owns(h) {
                                 last = h;
                                 switches = Default::default();
                                 continue;
                             }
-                            if focus::bounds(h, &config).is_none() {
+                            if !focus::candidate(h) {
                                 continue;
                             }
                             last = h;
                             target = h;
                             if enabled && selected {
                                 switches = Default::default();
-                                anim.start(h, &config);
+                                restore.request(h, &mut anim, &config);
                                 continue;
                             }
                         }
@@ -328,16 +336,18 @@ pub fn run() -> io::Result<()> {
                             && h == last
                             && h == GetForegroundWindow()
                         {
-                            anim.start(h, &config);
+                            restore.request(h, &mut anim, &config);
                         }
                     }
                     OPEN => panel.open(),
                     SHOW_PREVIEW => {
+                        restore.cancel();
                         if let Some(c) = ipc::draft() {
                             anim.start(msg.wParam as HWND, &c);
                         }
                     }
                     MENU => {
+                        restore.cancel();
                         anim.cancel();
                         match tray.menu(enabled) {
                             1 => {

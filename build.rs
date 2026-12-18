@@ -48,8 +48,8 @@ fn main() {
         r#"
 1 ICON "focus.ico"
 1 VERSIONINFO
- FILEVERSION 1,0,0,0
- PRODUCTVERSION 1,0,0,0
+ FILEVERSION 1,0,1,0
+ PRODUCTVERSION 1,0,1,0
  FILEOS 0x40004
  FILETYPE 1
 BEGIN
@@ -59,8 +59,8 @@ BEGIN
   BEGIN
    VALUE "FileDescription", "FocusHighlight"
    VALUE "ProductName", "FocusHighlight"
-   VALUE "FileVersion", "1.0.0"
-   VALUE "ProductVersion", "1.0.0"
+   VALUE "FileVersion", "1.0.1"
+   VALUE "ProductVersion", "1.0.1"
    VALUE "OriginalFilename", "FocusHighlight.exe"
   END
  END

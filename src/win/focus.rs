@@ -15,7 +15,9 @@ unsafe extern "system" fn changed(
 ) {
     // OUTOFCONTEXT 将回调派送到安装线程。只投递句柄，避免回调重入绘制逻辑。
     unsafe {
-        let msg = if event == EVENT_SYSTEM_SWITCHEND {
+        let msg = if event == EVENT_SYSTEM_MINIMIZEEND {
+            RESTORING
+        } else if event == EVENT_SYSTEM_SWITCHEND {
             SWITCH_END
         } else if matches!(
             class_name(h).as_str(),
@@ -74,15 +76,10 @@ pub fn class_name(h: HWND) -> String {
     let len = unsafe { GetClassNameW(h, name.as_mut_ptr(), 128) } as usize;
     String::from_utf16_lossy(&name[..len])
 }
-pub fn bounds(h: HWND, c: &Config) -> Option<(POINT, Shape)> {
+pub fn candidate(h: HWND) -> bool {
     unsafe {
-        if h.is_null()
-            || IsWindowVisible(h) == 0
-            || IsIconic(h) != 0
-            || h == GetShellWindow()
-            || h == GetDesktopWindow()
-        {
-            return None;
+        if h.is_null() || h == GetShellWindow() || h == GetDesktopWindow() {
+            return false;
         }
         let class = class_name(h);
         if matches!(
@@ -100,6 +97,15 @@ pub fn bounds(h: HWND, c: &Config) -> Option<(POINT, Shape)> {
                 | "FocusHighlight.Host"
                 | "FocusHighlight.Edge"
         ) {
+            return false;
+        }
+        true
+    }
+}
+
+pub fn bounds(h: HWND, c: &Config) -> Option<(POINT, Shape)> {
+    unsafe {
+        if !candidate(h) || IsWindowVisible(h) == 0 || IsIconic(h) != 0 {
             return None;
         }
         if attribute::<u32>(h, DWMWA_CLOAKED).unwrap_or(0) != 0 {
